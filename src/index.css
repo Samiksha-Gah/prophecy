@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-prophecy-bg: #080b0f;
+  --color-prophecy-surface: #0e1318;
+  --color-prophecy-border: #1c2530;
+  --color-prophecy-accent: #4fffb0;
+  --color-prophecy-blue: #3b82f6;
+  --color-prophecy-short: #ff4757;
+  --color-prophecy-long: #4fffb0;
+  --color-prophecy-text: #f0f4f8;
+  --color-prophecy-muted: #7a8fa6;
+
+  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-data: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --shadow-prophecy-card: 0 0 20px rgba(79, 255, 176, 0.03);
+  --shadow-prophecy-hover: 0 0 12px rgba(79, 255, 176, 0.15);
+}
+
+@layer base {
+  html {
+    @apply bg-prophecy-bg text-prophecy-text antialiased;
+    font-family: var(--font-body);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+}
+
+@layer utilities {
+  .glass-nav {
+    background: rgba(14, 19, 24, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-prophecy-border);
+  }
+
+  .card-prophecy {
+    box-shadow: var(--shadow-prophecy-card);
+  }
+
+  .hover-glow:hover {
+    box-shadow: var(--shadow-prophecy-hover);
+  }
+
+  .scan-line {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(79, 255, 176, 0.25),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation: scan 2s linear infinite;
+  }
+
+  @keyframes scan {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.82;
+      transform: scale(1.02);
+    }
+  }
+}
