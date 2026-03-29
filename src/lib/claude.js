@@ -155,6 +155,61 @@ export function normalizePlaybook(playbook) {
 
 /**
  * @param {{
+ *   model: string
+ *   max_tokens: number
+ *   system: string
+ *   messages: { role: string; content: string }[]
+ * }} payload
+ */
+async function createAnthropicMessage(payload) {
+  if (import.meta.env.DEV) {
+    const client = createAnthropicClient()
+    if (!client) {
+      throw new Error('Missing VITE_ANTHROPIC_API_KEY in environment')
+    }
+    return client.messages.create(payload)
+  }
+
+  const res = await fetch('/api/anthropic-messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const text = await res.text()
+  if (!res.ok) {
+    let errMsg = text.slice(0, 300) || `API error ${res.status}`
+    try {
+      const j = JSON.parse(text)
+      if (j.error?.message) errMsg = j.error.message
+      else if (typeof j.error === 'string') errMsg = j.error
+    } catch {
+      /* keep errMsg */
+    }
+    throw new Error(errMsg)
+  }
+  return JSON.parse(text)
+}
+
+/**
+ * @param {unknown} msg
+ */
+function extractTextFromMessage(msg) {
+  if (!msg || typeof msg !== 'object' || !('content' in msg)) {
+    throw new Error('Invalid API response')
+  }
+  const content = /** @type {{ content?: unknown[] }} */ (msg).content
+  if (!Array.isArray(content)) {
+    throw new Error('Invalid API response')
+  }
+  const block = content.find((b) => b.type === 'text')
+  if (!block || block.type !== 'text') {
+    throw new Error('Empty model response')
+  }
+  return /** @type {{ text: string }} */ (block).text
+}
+
+/**
+ * @param {{
  *   eventName: string
  *   probabilityLines: string[]
  *   investment: number
@@ -164,11 +219,6 @@ export function normalizePlaybook(playbook) {
  * }} params
  */
 export async function generateEventPlaybook(params) {
-  const client = createAnthropicClient()
-  if (!client) {
-    throw new Error('Missing VITE_ANTHROPIC_API_KEY in environment')
-  }
-
   const maxPct = params.maxPositionPct ?? 20
   const rules = buildDynamicRules(maxPct)
 
@@ -182,17 +232,13 @@ ${params.extraUserNotes ? `\nAdditional constraints:\n${params.extraUserNotes}` 
 ${rules}`
 
   try {
-    const msg = await client.messages.create({
+    const msg = await createAnthropicMessage({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 8192,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: user }],
     })
-    const block = msg.content.find((b) => b.type === 'text')
-    if (!block || block.type !== 'text') {
-      throw new Error('Empty model response')
-    }
-    const raw = parsePlaybookJson(block.text)
+    const raw = parsePlaybookJson(extractTextFromMessage(msg))
     assertPlaybookShape(raw)
     return normalizePlaybook(/** @type {import('../types/playbook').PlaybookData} */ (raw))
   } catch (e) {
@@ -211,11 +257,6 @@ ${rules}`
  * }} params
  */
 export async function generateThesisPlaybook(params) {
-  const client = createAnthropicClient()
-  if (!client) {
-    throw new Error('Missing VITE_ANTHROPIC_API_KEY in environment')
-  }
-
   const maxPct = params.maxPositionPct ?? 20
   const rules = buildDynamicRules(maxPct)
 
@@ -231,17 +272,13 @@ Construct a constraint-based, market-neutral US equity playbook from this thesis
 ${rules}`
 
   try {
-    const msg = await client.messages.create({
+    const msg = await createAnthropicMessage({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 8192,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: user }],
     })
-    const block = msg.content.find((b) => b.type === 'text')
-    if (!block || block.type !== 'text') {
-      throw new Error('Empty model response')
-    }
-    const raw = parsePlaybookJson(block.text)
+    const raw = parsePlaybookJson(extractTextFromMessage(msg))
     assertPlaybookShape(raw)
     return normalizePlaybook(/** @type {import('../types/playbook').PlaybookData} */ (raw))
   } catch (e) {
