@@ -2,7 +2,7 @@
 
 **Right thesis. Right time.**
 
-Prophecy is a small web app for building **event-driven playbooks**—market-neutral stock baskets tied to a macro view (Fed, geopolitics, earnings, or a freeform thesis). You set probabilities, pick size and horizon, and get back positions, historical analogues, and risk-style metrics. The UI calls it a **playbook** everywhere; it isn’t pretending to be a brokerage.
+Prophecy is a small web app for building event-driven playbooks—market-neutral stock baskets tied to a macro view (Fed, geopolitics, earnings, or a freeform thesis). You set probabilities, pick size and horizon, and get back positions, historical analogues, and risk-style metrics. 
 
 Stack: React 18, Vite, Tailwind v4, React Router, Framer Motion, and the Anthropic API (Claude) to generate structured JSON playbooks.
 
@@ -43,32 +43,12 @@ Other commands:
 
 ---
 
-## Deploy on Vercel
-
-The repo includes a serverless handler at `api/anthropic-messages.js` that forwards requests to Anthropic **on the server**. That’s what makes production work: the public site can’t call Anthropic directly from the browser without running into CORS, and you don’t want your key in client-side JS anyway.
-
-1. Import the GitHub repo in [Vercel](https://vercel.com).
-2. Defaults are fine: **Build** `npm run build`, **Output** `dist`.
-3. In **Project → Settings → Environment Variables**, add:
-
-   **`ANTHROPIC_API_KEY`** = your `sk-ant-...` key  
-
-   Enable it for **Production** (and Preview if you use preview URLs).
-
-4. **Redeploy** after saving env vars. New variables don’t apply to old deployments until you do.
-
-If the app loads but “Generate playbook” complains about a missing key, it’s almost always: wrong name (`ANTHROPIC_API_KEY` not `VITE_...` on Vercel), wrong environment (Production vs Preview), or no redeploy after adding the variable.
-
----
-
-## Environment variables (cheat sheet)
+## Environment variables
 
 | Where        | Variable | Purpose |
 |-------------|----------|---------|
 | Local `.env` | `VITE_ANTHROPIC_API_KEY` | Dev server + Vite proxy |
 | Vercel      | `ANTHROPIC_API_KEY` | `/api/anthropic-messages` only |
-
-Never commit `.env`. It’s listed in `.gitignore`.
 
 ---
 
@@ -82,7 +62,7 @@ Never commit `.env`. It’s listed in `.gitignore`.
 
 ---
 
-## Notes worth knowing
+## Notes
 
 - **Charts and quotes** in the position detail modal use third-party URLs (e.g. Finviz, Yahoo, TradingView). They can fail to load depending on referrer rules or symbol listing; the outbound links are the reliable escape hatch.
 - **Model output** is generated text and JSON, not financial advice. Treat it as a structured starting point, not a recommendation.
